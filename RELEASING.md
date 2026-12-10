@@ -108,6 +108,15 @@ consumer installs, and npm 12 ignores npm-shrinkwrap.json. See the
 4. Publish this repository's server.json with the official MCP Registry publisher
    after npm is available. Check the registry entry points to the same npm version.
    Follow the [official publishing guide](https://modelcontextprotocol.io/registry/quickstart).
+   The `io.github.rchanllc` namespace needs a GitHub token with `read:org`;
+   the interactive GitHub login is refused for an organization namespace. Log
+   in with the token held in Bitwarden, without printing or saving it:
+
+   ```bash
+   secret-run joltsms JOLTSMS_MCP_REGISTRY_GITHUB_PAT=GH_PAT -- \
+     sh -c 'mcp-publisher login github --token "$GH_PAT"'
+   mcp-publisher publish
+   ```
 5. Check the directory listings below against the published README and package.
    Request corrections or refreshes through each site's supported update flow.
 6. Record source commit, npm version/integrity, MCP Registry status, directory
