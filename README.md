@@ -135,16 +135,17 @@ The most common use case — automated phone verification:
 
 ## Requirements
 
-- A patched Node.js release: **22.23.5+ within 22.x**, **24.22.3+ within 24.x**,
-  or **26.13.1+ within 26.x**
+- A patched Node.js release: **22.24.0+ within 22.x**, **24.24.0+ within 24.x**,
+  or **26.15.0+ within 26.x**
 - A JoltSMS account with a payment method on file
 - If payment authentication is required, open the hosted invoice URL returned by the tool
 - SMS replies require an API key with the SMS replies capability
 
-## Node.js security update (2.0.5)
+## Node.js security update (2.2.0)
 
-Version 2.0.5 requires the [November 2026 Node.js security patches](https://nodejs.org/en/blog/vulnerability/november-2026-security-releases).
-It checks the Node runtime at startup and exits with an upgrade message on an
+Version 2.2.0 requires the [December 2026 Node.js security patches](https://nodejs.org/en/blog/vulnerability/december-2026-security-releases):
+Node 22.24.0, 24.24.0 or 26.15.0 and later within each line. Version 2.0.5 introduced
+this check with the November 2026 patches. It checks the Node runtime at startup and exits with an upgrade message on an
 older patch, unsupported major, or prerelease. npm's engine warning alone does
 not enforce this requirement.
 
@@ -152,11 +153,12 @@ For `npx` installations, update Node on the machine that launches your MCP clien
 check `node --version` in that environment, then restart the MCP connection.
 Clients can use a different PATH from your terminal; ensure their environment
 selects the patched Node binary too. Installing a new npm package does not
-replace Node itself. The Docker build uses `node:22.23.5-slim` in both stages;
+replace Node itself. The Docker build uses `node:22.24.0-slim` in both stages;
 rebuild and replace existing containers to use the patched runtime.
 
-That security update preserved the API key, executable names, and the 12 tools
-available in 2.0.5. Version 2.1.0 adds the three sender tools described above.
+These security updates preserve the API key, executable names, and tools. Version
+2.1.0 added the three sender tools described above; 2.2.0 changes only the Node
+requirement and updates the `cross-spawn` dependency.
 
 ## Upgrading from 1.x
 
