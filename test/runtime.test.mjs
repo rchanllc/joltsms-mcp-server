@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
-import { assertSupportedNode } from '../dist/runtime.js';
+import { assertSupportedNode } from '../build/runtime.js';
 
 test('supports the patched stable Node release lines', () => {
   for (const version of ['22.24.0', '22.24.1', '24.24.0', '24.25.0', '26.15.0', '26.16.0']) {

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { JoltSMSClient, MCP_REQUEST_TIMEOUT_MS } from '../dist/client.js';
-import { listPaymentMethods } from '../dist/tools/list-payment-methods.js';
-import { releaseNumber } from '../dist/tools/release-number.js';
+import { JoltSMSClient, MCP_REQUEST_TIMEOUT_MS } from '../build/client.js';
+import { listPaymentMethods } from '../build/tools/list-payment-methods.js';
+import { releaseNumber } from '../build/tools/release-number.js';
 import {
   clearProvisionIdempotencyCacheForTests,
   paymentMethodGuidance,
   provisionNumber,
-} from '../dist/tools/provision-number.js';
+} from '../build/tools/provision-number.js';
 
 function apiError(status, error, extra = {}) {
   return Object.assign(new Error(error), {

@@ -66,26 +66,34 @@ and update both versions in server.json; the package test rejects metadata drift
 ## Verify the exact package
 
 ```sh
-npm ci --ignore-scripts
-npm test
-npm run test:package
-npm audit --audit-level=low
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test
+pnpm run test:package
+pnpm audit --audit-level=low
 docker build -t joltsms-mcp-check .
 ```
 
 CI repeats the source and packed-install tests on Node 22.24.0, 24.24.0, and
 26.15.0. JoltSMS protocol checks use a loopback API stub with a dummy key, including SMS replies
 and billing. They do not make purchases or send real messages. Package installation
-and npm audit contact the npm registry.
+and the audit contact the npm registry.
 
-`bundleDependencies` carries the reviewed SDK/Zod runtime tree from the lockfile
-into the tarball. The install test checks every bundled runtime version, both
-CLI names, all 15 tools and their titles and four annotation hints, validation,
-and masked payment methods. Dev tools are
-excluded. Keep the root audit clean before packing; bundled dependencies require
-a new package release to update them. Root-only npm overrides would not protect
-consumer installs, and npm 12 ignores npm-shrinkwrap.json. See the
-[npm 12 migration notes](https://github.com/npm/cli/blob/latest/CHANGELOG.md#1200-2026-07-08).
+Dependencies are installed with pnpm. `pnpm run build` compiles the sources for
+the unit tests (`build/`) and bundles the server with esbuild into one
+self-contained file, `dist/server.js`. The published package contains only that
+file, `package.json`, the README, `LICENSE` and the generated
+`THIRD_PARTY_LICENSES`; it declares no dependencies, so customers run exactly
+the tested bundle and install nothing else. The install test checks the file
+list, both CLI names, all 15 tools and their titles and four annotation hints,
+validation, and masked payment methods.
+
+Bundled packages are fixed at build time: a security fix in the SDK, Zod or
+their dependencies needs a new package release. Customer-side `npm audit`
+cannot see inside the bundle, so keep `pnpm audit` clean before packing.
+
+The npm CLI is used only to pack and upload the release: pnpm 10's `publish`
+adds a local temporary path to the public `_resolved` metadata, which the
+publication test rejects.
 
 ## Publish after merge/release approval
 

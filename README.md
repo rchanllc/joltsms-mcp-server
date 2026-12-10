@@ -189,10 +189,10 @@ destination or enable outbound campaigns.
 ## Development
 
 ```sh
-npm ci --ignore-scripts
-npm test
-npm run test:package
-npm audit --audit-level=low
+pnpm install --frozen-lockfile --ignore-scripts
+pnpm test
+pnpm run test:package
+pnpm audit --audit-level=low
 ```
 
 See [RELEASING.md](RELEASING.md) for source synchronization, compatibility checks,

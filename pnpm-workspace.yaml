@@ -1,0 +1,3 @@
+minimumReleaseAge: 4320 # 72h quarantine on newly published versions
+blockExoticSubdeps: true # no transitive dependencies from git or tarball URLs
+trustPolicy: no-downgrade # refuse versions that lose provenance or trusted publishing

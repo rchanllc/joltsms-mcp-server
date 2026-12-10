@@ -6,3 +6,5 @@ dist/
 .mcpregistry_*
 .npmrc
 .gstack/
+build/
+THIRD_PARTY_LICENSES
