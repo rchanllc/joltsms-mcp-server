@@ -66,17 +66,22 @@ and update both versions in server.json; the package test rejects metadata drift
 ## Verify the exact package
 
 ```sh
-npm ci --ignore-scripts
-npm test
-npm run test:package
-npm audit --audit-level=low
+pnpm install --frozen-lockfile
+pnpm test
+pnpm run test:package
+pnpm audit --audit-level=low
 docker build -t joltsms-mcp-check .
 ```
 
 CI repeats the source and packed-install tests on Node 22.24.0, 24.24.0, and
 26.15.0. JoltSMS protocol checks use a loopback API stub with a dummy key, including SMS replies
 and billing. They do not make purchases or send real messages. Package installation
-and npm audit contact the npm registry.
+and the audit contact the npm registry.
+
+Dependencies are installed with pnpm (`nodeLinker: hoisted`, so the bundled
+runtime tree stays flat). The npm CLI is used only to pack and upload the
+release: pnpm 10's `publish` adds a local temporary path to the public
+`_resolved` metadata, which the publication test rejects.
 
 `bundleDependencies` carries the reviewed SDK/Zod runtime tree from the lockfile
 into the tarball. The install test checks every bundled runtime version, both

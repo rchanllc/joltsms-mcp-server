@@ -10,19 +10,17 @@ import { checkProtocol } from '../helpers/protocol.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const manifest = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const registry = JSON.parse(readFileSync(join(root, 'server.json'), 'utf8'));
-const lock = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'utf8'));
 
 test('published tarball installs a locked runtime and both executable names work', { timeout: 120_000 }, async () => {
   const directory = mkdtempSync(join(tmpdir(), 'joltsms-package-test-'));
-  const npm = (args, cwd = root) => execFileSync(process.execPath, [process.env.npm_execpath, ...args], {
+  // The npm CLI packs and uploads the release, and customers install it with npm or npx.
+  const npm = (args, cwd = root) => execFileSync('npm', args, {
     cwd, encoding: 'utf8', timeout: 60_000, stdio: ['ignore', 'pipe', 'pipe'],
   });
   try {
     assert.equal(registry.version, manifest.version);
     assert.equal(registry.packages[0].version, manifest.version);
     assert.equal(registry.name, manifest.mcpName);
-    assert.equal(lock.version, manifest.version);
-    assert.equal(lock.packages[''].version, manifest.version);
     const packOutput = JSON.parse(npm(['pack', '--ignore-scripts', '--json', '--pack-destination', directory]));
     const packed = Array.isArray(packOutput) ? packOutput[0] : packOutput[manifest.name];
     for (const { path } of packed.files) {
@@ -38,10 +36,12 @@ test('published tarball installs a locked runtime and both executable names work
     npm(['install', '--ignore-scripts', '--omit=dev', '--no-fund', '--no-audit',
       '--registry=https://registry.npmjs.org', join(directory, packed.filename)], directory);
     const packageRoot = join(directory, 'node_modules/@joltsms/mcp-server');
-    for (const [path, dependency] of Object.entries(lock.packages)) {
-      if (!path || dependency.dev || dependency.optional) continue;
-      const installed = JSON.parse(readFileSync(join(packageRoot, path, 'package.json'), 'utf8'));
-      assert.equal(installed.version, dependency.version, `Installed graph drift: ${path}`);
+    const bundledManifests = packed.files.map(({ path }) => path)
+      .filter(path => /^node_modules\/(?:.+\/node_modules\/)?(?:@[^/]+\/)?[^/]+\/package\.json$/.test(path));
+    assert.ok(bundledManifests.length > 50, 'Bundled runtime tree is missing');
+    for (const path of bundledManifests) {
+      assert.equal(readFileSync(join(packageRoot, path), 'utf8'), readFileSync(join(root, path), 'utf8'),
+        `Installed graph drift: ${path}`);
     }
     for (const name of ['mcp-server', 'joltsms-mcp']) {
       await checkProtocol({ command: join(directory, 'node_modules/.bin', name), version: manifest.version });

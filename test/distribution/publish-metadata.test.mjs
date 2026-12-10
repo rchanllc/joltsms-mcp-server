@@ -49,13 +49,12 @@ test('release publication preserves the tested tarball without local-path metada
       npm_config_update_notifier: 'false',
     };
     const options = { cwd: root, env, encoding: 'utf8', timeout: 60_000, maxBuffer: 4 * 1024 * 1024 };
-    const packedOutput = JSON.parse(execFileSync(process.execPath,
-      [process.env.npm_execpath, 'pack', '--ignore-scripts', '--json', '--pack-destination', directory], options));
+    const packedOutput = JSON.parse(execFileSync('npm',
+      ['pack', '--ignore-scripts', '--json', '--pack-destination', directory], options));
     const packed = Array.isArray(packedOutput) ? packedOutput[0] : packedOutput[manifest.name];
     const testedTarball = readFileSync(join(directory, packed.filename));
 
-    await run(process.execPath, [process.env.npm_execpath, 'run', 'release:publish', '--',
-      `--registry=${registry}`, `--@joltsms:registry=${registry}`], options);
+    await run('npm', ['run', 'release:publish', '--', `--registry=${registry}`, `--@joltsms:registry=${registry}`], options);
 
     assert.equal(uploads.length, 1, 'Exactly one registry upload expected');
     assert.ok(requests.every(request => /^\/@joltsms(?:%2f|\/)mcp-server(?:\?|$)/i.test(request.url)), 'Only the local package endpoint may be used');
