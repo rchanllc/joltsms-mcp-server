@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { listNumbers } from '../dist/tools/list-numbers.js';
-import { getNumber } from '../dist/tools/get-number.js';
-import { billingStatus } from '../dist/tools/billing-status.js';
+import { listNumbers } from '../build/tools/list-numbers.js';
+import { getNumber } from '../build/tools/get-number.js';
+import { billingStatus } from '../build/tools/billing-status.js';
 
 const number = {
   id: '11111111-1111-4111-8111-111111111111',

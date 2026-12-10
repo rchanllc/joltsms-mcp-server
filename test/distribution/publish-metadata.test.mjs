@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -73,6 +73,23 @@ test('release publication preserves the tested tarball without local-path metada
     assert.equal(attachments.length, 1);
     const uploadedTarball = Buffer.from(attachments[0].data, 'base64');
     assert.deepEqual(uploadedTarball, testedTarball, 'Publication must upload the reviewed package bytes');
+    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies', 'bundledDependencies']) {
+      assert.equal(published[field], undefined, `Published metadata must not declare ${field}`);
+    }
+    const unpacked = join(directory, 'unpacked');
+    mkdirSync(unpacked);
+    writeFileSync(join(directory, 'uploaded.tgz'), uploadedTarball);
+    execFileSync('tar', ['-xzf', join(directory, 'uploaded.tgz'), '-C', unpacked]);
+    const files = readdirSync(join(unpacked, 'package'), { recursive: true, withFileTypes: true })
+      .filter(entry => entry.isFile()).map(entry => relative(join(unpacked, 'package'), join(entry.parentPath, entry.name))).sort();
+    assert.deepEqual(files, ['LICENSE', 'README.md', 'THIRD_PARTY_LICENSES', 'dist/server.js', 'package.json']);
+    for (const file of files) {
+      const content = readFileSync(join(unpacked, 'package', file), 'utf8');
+      for (const privatePath of [root, directory]) {
+        assert.ok(!content.includes(privatePath), `Local path in published ${file}`);
+      }
+      assert.doesNotMatch(content, /(?:\/home\/|\/Users\/|[A-Za-z]:\\Users\\)/, `Local path in published ${file}`);
+    }
     assert.equal(published.dist.integrity, `sha512-${createHash('sha512').update(testedTarball).digest('base64')}`);
   } finally {
     server.closeAllConnections();
