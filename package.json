@@ -10,7 +10,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/rchanllc/joltsms-mcp-server.git"
+    "url": "git+https://github.com/rchanllc/joltsms-mcp-server.git"
   },
   "homepage": "https://joltsms.com/developers/mcp",
   "keywords": [
@@ -24,8 +24,8 @@
     "ai-agent"
   ],
   "bin": {
-    "mcp-server": "./dist/server.js",
-    "joltsms-mcp": "./dist/server.js"
+    "mcp-server": "dist/server.js",
+    "joltsms-mcp": "dist/server.js"
   },
   "files": [
     "dist"
