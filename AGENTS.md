@@ -18,6 +18,6 @@
 
 ## Testing
 
-Run `pnpm install --frozen-lockfile`, `pnpm test`, `pnpm run test:package`, and `pnpm audit`.
+Run `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm test`, `pnpm run test:package`, and `pnpm audit`.
 Tests use Node's built-in runner and a loopback HTTP stub; they never charge a
 card or send a real SMS. Repeat on Node 22 before publishing.

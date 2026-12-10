@@ -83,6 +83,10 @@ test('release publication preserves the tested tarball without local-path metada
     const files = readdirSync(join(unpacked, 'package'), { recursive: true, withFileTypes: true })
       .filter(entry => entry.isFile()).map(entry => relative(join(unpacked, 'package'), join(entry.parentPath, entry.name))).sort();
     assert.deepEqual(files, ['LICENSE', 'README.md', 'THIRD_PARTY_LICENSES', 'dist/server.js', 'package.json']);
+    const uploadedManifest = JSON.parse(readFileSync(join(unpacked, 'package/package.json'), 'utf8'));
+    for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies', 'bundleDependencies', 'bundledDependencies']) {
+      assert.equal(uploadedManifest[field], undefined, `Published package.json must not declare ${field}`);
+    }
     for (const file of files) {
       const content = readFileSync(join(unpacked, 'package', file), 'utf8');
       for (const privatePath of [root, directory]) {

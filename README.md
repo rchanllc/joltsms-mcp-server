@@ -189,7 +189,7 @@ destination or enable outbound campaigns.
 ## Development
 
 ```sh
-pnpm install --frozen-lockfile
+pnpm install --frozen-lockfile --ignore-scripts
 pnpm test
 pnpm run test:package
 pnpm audit --audit-level=low
